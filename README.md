@@ -1,6 +1,6 @@
 # Email Validator Plugin — Oracle APEX
 
-**By Hassaan Ahmed Tahir — Senior Oracle APEX Developer | [apexcodex.blogspot.com](https://apexcodex.blogspot.com)**
+**By Hassaan Ahmed Tahir — Senior Oracle APEX Developer | [Read the full tutorial on ApexCodex](https://apexcodex.blogspot.com/2026/08/how-to-build-real-time-email-validator.html)**
 
 Lightweight, fully configurable Oracle APEX **Item Plugin** that validates email addresses in real time — while the user types, with zero round trips to the server.
 
@@ -237,4 +237,4 @@ That's the full build — from an empty plugin shell to a production-ready, full
 
 🙏 **A quick thanks** — this plugin wouldn't be where it is without **Sajjad Hanifa**, who's been a huge help shaping these features and pushing for building them right. Really appreciate the support!
 
-📌 **Stay tuned** — more Oracle APEX plugins and tutorials are coming. Follow along on [apexcodex.blogspot.com](https://apexcodex.blogspot.com).
+📌 **Stay tuned** — more Oracle APEX plugins and tutorials are coming. Read the original write-up for this plugin on [ApexCodex](https://apexcodex.blogspot.com/2026/08/how-to-build-real-time-email-validator.html).
