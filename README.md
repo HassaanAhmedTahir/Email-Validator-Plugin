@@ -1,6 +1,18 @@
-# Email Validator Plugin — Oracle APEX
+# Email Validator — Oracle APEX Item Plugin
 
-**By Hassaan Ahmed Tahir — Senior Oracle APEX Developer | [Read the full tutorial on ApexCodex](https://apexcodex.blogspot.com/2026/08/how-to-build-real-time-email-validator.html)**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Oracle APEX](https://img.shields.io/badge/Oracle%20APEX-Item%20Plugin-F80000)
+![PL/SQL](https://img.shields.io/badge/PL%2FSQL-Oracle-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E)
+![Version](https://img.shields.io/badge/version-3.3.0-informational)
+
+> Real-time email validation for Oracle APEX: a live rule checklist under the field while the user types, with zero server round trips.
+
+<p align="center">
+  <img src="docs/images/email-validator-rules.png" alt="Real-time email validator popover listing failed rules and active notices under an email field" width="560">
+</p>
+
+**By Hassaan Ahmed Tahir — Senior Oracle APEX Developer · [Read the full tutorial](https://apexwithhassaan.vercel.app/blog/email-validator-plugin)**
 
 Lightweight, fully configurable Oracle APEX **Item Plugin** that validates email addresses in real time — while the user types, with zero round trips to the server.
 
@@ -10,16 +22,33 @@ Client-side email checks usually mean one of two things: a weak `type="email"` b
 
 ---
 
-## 📦 What's in this repo
+## ✨ Features
 
-| File | Description |
-|---|---|
-| `email_validator_plsql.sql` | PL/SQL render procedure only — the source code registered in the plugin's Source section |
-| `email_validator.css` | Stylesheet — field states, popover, rule rows, blocked-button hint |
-| `email_validator.js` | Client-side validation engine — reads config, runs rules, renders the popover |
-| `README.md` | This guide — how the plugin is structured and built, step by step |
+- **16 independent rules** — required value, no spaces, exactly one `@`, text before and after `@`, top-level domain required, no double dots, no leading/trailing dots or hyphens, allowed-character patterns for the local part, domain and TLD, min/max length, approved-domain list and blocked (disposable) domains
+- **Live popover** — red rows for every rule that still fails, a single green line once the value passes
+- **Helpful notices** — auto-lowercase, maximum length and allowed domains shown as blue info rows
+- **Button gating** — optionally blocks a button (by Static ID) until the email is valid, with a hover hint explaining why
+- **Bilingual** — every message switches between German and English from the browser language
+- **Portal popover** — attached to `<body>`, so no container can clip it
+- **Zero external libraries** — native PL/SQL, pure-CSS icons and vanilla JavaScript
 
-> ⚠️ **Note:** These three files are for reading and reuse. To actually install the plugin into your own APEX workspace, build it manually by following the steps below and pasting each file's content into the matching section of the plugin definition — Source, Files (CSS), and Files (JavaScript).
+---
+
+## 📁 Repository structure
+
+```
+apex-email-validator-plugin/
+├── src/
+│   ├── email_validator.sql       # PL/SQL render procedure (plugin Source)
+│   ├── email_validator.css       # plugin file: field states, popover, hint
+│   └── email_validator.js        # plugin file: rule engine and popover
+├── docs/images/                  # screenshots used in this README
+├── CHANGELOG.md
+├── LICENSE                       # MIT
+└── README.md
+```
+
+> ⚠️ **Note:** To install the plugin into your own APEX workspace, follow the steps below and paste each file into the matching section of the plugin definition — Source, Files (CSS) and Files (JavaScript).
 
 ---
 
@@ -27,7 +56,7 @@ Client-side email checks usually mean one of two things: a weak `type="email"` b
 
 1. In your APEX app, go to **App Builder → Shared Components → Plug-ins → Create**
 2. Follow the steps below to configure the plugin's Name, Callbacks, Attributes, and Files sections
-3. Paste `email_validator_plsql.sql` into the plugin's **Source**
+3. Paste [`src/email_validator.sql`](./src/email_validator.sql) into the plugin's **Source**
 4. Upload `email_validator.css` and `email_validator.js` under **Files**
 5. Create a page item, set its **Type** to `Email validator`, configure the rules you want, and run the page
 
@@ -64,11 +93,11 @@ Head to **Shared Components → Plug-ins → Create** and fill in the Name secti
 
 ## 2. Add the PL/SQL Source Code
 
-In the **Source** section, paste the full contents of [`email_validator_plsql.sql`](./email_validator_plsql.sql).
+In the **Source** section, paste the full contents of [`src/email_validator.sql`](./src/email_validator.sql).
 
 This procedure reads every configured attribute, prints them all as `data-*` attributes on a wrapper span (so the client-side script can pick up the exact rule configuration with zero extra AJAX calls), renders the actual `<input type="email">` with the standard APEX icon markup, and finally builds the empty popover skeleton that JavaScript fills in at runtime.
 
-> 💡 **Tip:** Client-side checks are UX feedback only. Never rely on this popover alone for security — the authoritative check must still run server-side (e.g. in the plugin's Validation Procedure or a page validation), since JavaScript can always be disabled or bypassed.
+> 💡 **Tip:** Client-side checks are UX feedback only. Never rely on this popover alone for security — the authoritative check must still run server-side in a page or item validation, since JavaScript can always be disabled or bypassed.
 
 ---
 
@@ -148,7 +177,7 @@ Now add each Custom Attribute, mapped to its `p_item.attribute_0N` value and ass
 | Local check | Character validation | 100 | 4 | Yes/No | No | N | — |
 | Domain check | Character validation | 500 | 25 | Yes/No | No | N | — |
 | TLD check | Character validation | 500 | 24 | Yes/No | No | N | — |
-| Local regex | Allowed patterns | 250 | 21 | Text | Yes | `^[A-Za-z0-9!#$%&'*+/=?^_\`{\|}~.-]+$` | Character validation – Local check |
+| Local regex | Allowed patterns | 250 | 21 | Text | Yes | `` ^[A-Za-z0-9!#$%&'*+/=?^_`{\|}~.-]+$ `` | Character validation – Local check |
 | Domain regex | Allowed patterns | 400 | 20 | Text | Yes | `^[A-Za-z0-9.-]+$` | Character validation – Domain check |
 | TLD regex | Allowed patterns | 600 | 19 | Text | Yes | `^[A-Za-z]+$` | Character validation – TLD check |
 | Min. check | Length validation | 100 | 22 | Yes/No | No | N | — |
@@ -166,7 +195,7 @@ Now add each Custom Attribute, mapped to its `p_item.attribute_0N` value and ass
 
 ## 8. Add the CSS File
 
-Under **Files**, create `email_validator.css` and paste the contents of [`email_validator.css`](./email_validator.css) from this repo.
+Under **Files**, create `email_validator.css` and paste the contents of [`src/email_validator.css`](./src/email_validator.css) from this repo.
 
 This stylesheet handles the invalid-field red outline, the fixed-position popover (attached to `<body>` so no ancestor overflow can clip it), the red/green/blue rule rows drawn with pure CSS icons — no icon-font dependency — and the "blocked button" hint tooltip.
 
@@ -174,7 +203,7 @@ This stylesheet handles the invalid-field red outline, the fixed-position popove
 
 ## 9. Add the JavaScript File
 
-Now create `email_validator.js` and paste the contents of [`email_validator.js`](./email_validator.js) from this repo.
+Now create `email_validator.js` and paste the contents of [`src/email_validator.js`](./src/email_validator.js) from this repo.
 
 This is the heart of the plugin — it reads every `data-*` attribute back off the wrapper, builds a rule table, re-evaluates it on every keystroke, renders the live popover (bilingual DE/EN based on `navigator.language`), and — if a Button Static ID was configured — disables that button and shows a floating "please enter a valid email first" hint until the field passes.
 
@@ -226,15 +255,41 @@ Start typing in the field — the popover appears immediately underneath it and 
 ## Why This Approach Works So Well
 
 - **Truly real-time** — validates on every keystroke via the native `input` event, not on blur or on submit
-- **Fully configurable** — 17+ independent rules, each gated by its own Yes/No attribute, so a developer only turns on what they need
+- **Fully configurable** — 16 independent rules, each gated by its own Yes/No attribute, so a developer only turns on what they need
 - **Bilingual out of the box** — every message switches between German and English based on `navigator.language`, with zero extra configuration
 - **Optional button gating** — point it at any button's Static ID and it disables that button (with a floating explanation) until the field is valid
 - **Portal-pattern popover** — attached to `<body>` and positioned with `getBoundingClientRect()`, so it always floats correctly no matter what container the item sits in
 
 ---
 
-That's the full build — from an empty plugin shell to a production-ready, fully bilingual, real-time email validator with optional button control. If you build this into your own app, feel free to open an issue or share which rule combinations you end up using most!
+## 📸 Screenshots
 
-🙏 **A quick thanks** — this plugin wouldn't be where it is without **Sajjad Hanifa**, who's been a huge help shaping these features and pushing for building them right. Really appreciate the support!
+<p align="center">
+  <img src="docs/images/email-validator-rules.png" alt="Real-time email validator popover listing failed rules and active notices under an email field" width="814"><br>
+  <em>The validator popover live on a login page — failed rules in red, active notices (auto-lowercase, max length) in blue</em>
+</p>
 
-📌 **Stay tuned** — more Oracle APEX plugins and tutorials are coming. Read the original write-up for this plugin on [ApexCodex](https://apexcodex.blogspot.com/2026/08/how-to-build-real-time-email-validator.html).
+---
+
+That's the full build — from an empty plugin shell to a production-ready, fully bilingual, real-time email validator with optional button control. If you build this into your own app, feel free to open an issue and share which rule combinations you use most!
+
+---
+
+## 📝 Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the full version history.
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE) — free to use, modify and redistribute in personal and commercial projects.
+
+---
+
+## 🙏 Credits
+
+Built by **Hassaan Ahmed Tahir** — Senior Oracle APEX Developer.
+Special thanks to **Sajjad Hanifa** for his continued guidance and support in shaping these features and building them right.
+
+📌 Read the full step-by-step write-up on **[APEX with Hassaan](https://apexwithhassaan.vercel.app/blog/email-validator-plugin)**, and keep an eye on the blog for more Oracle APEX plugins and tutorials.
